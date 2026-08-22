@@ -4,6 +4,7 @@ from datetime import datetime
 from typing import Optional, List
 from app.schemas.photo import PhotoResponse
 from app.schemas.sponsorship import SponsorshipResponse
+from app.schemas.user import PlanterResponse
 
 
 class TreeCreate(BaseModel):
@@ -64,5 +65,6 @@ class TreeResponse(BaseModel):
     updated_at: datetime
     photos: List[PhotoResponse] = []
     active_sponsorship: Optional[SponsorshipResponse] = None
+    planter: Optional[PlanterResponse] = None
 
     model_config = {"from_attributes": True}

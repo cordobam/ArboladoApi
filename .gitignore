@@ -1,1 +1,38 @@
-/venv
+# Bytecode compilado de Python
+__pycache__/
+*.py[cod]
+*$py.class
+ 
+# Entornos virtuales
+venv/
+.venv/
+env/
+ENV/
+ 
+# Distribución / empaquetado
+build/
+dist/
+*.egg-info/
+.eggs/
+ 
+# Archivos de entorno con secretos — nunca versionar
+.env
+.env.*
+!.env.example
+ 
+# Caches de testing/linting
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+ 
+# Editor / SO
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+ 
+# Logs
+*.log
+

@@ -10,32 +10,39 @@ from app.models.sponsorship import Sponsorship
 from app.schemas.tree import TreeCreate, TreeUpdate, TreeSummary
 
 
+def _summary_payload(db: Session, tree: Tree) -> dict:
+    """Payload liviano de un árbol (para el mapa y para 'mis árboles')."""
+    photo_count = db.query(Photo).filter(Photo.tree_id == tree.id).count()
+    has_sponsor = db.query(Sponsorship).filter(
+        Sponsorship.tree_id == tree.id, Sponsorship.active == True
+    ).first() is not None
+    return {
+        "id": tree.id,
+        "common_name": tree.common_name,
+        "scientific_name": tree.scientific_name,
+        "latitude": tree.latitude,
+        "longitude": tree.longitude,
+        "address": tree.address,
+        "height_cm": tree.height_cm,
+        "status": tree.status,
+        "planted_at": tree.planted_at,
+        "has_sponsor": has_sponsor,
+        "photo_count": photo_count,
+    }
+
+
 def get_all_trees(db: Session) -> List[dict]:
     """Lista liviana para el mapa: incluye conteo de fotos y si tiene padrino."""
-    trees = db.query(Tree).all()
-    result = []
-    for tree in trees:
-        photo_count = db.query(Photo).filter(Photo.tree_id == tree.id).count()
-        has_sponsor = db.query(Sponsorship).filter(
-            Sponsorship.tree_id == tree.id, Sponsorship.active == True
-        ).first() is not None
-        result.append({
-            "id": tree.id,
-            "common_name": tree.common_name,
-            "scientific_name": tree.scientific_name,
-            "latitude": tree.latitude,
-            "longitude": tree.longitude,
-            "address": tree.address,
-            "height_cm": tree.height_cm,
-            "status": tree.status,
-            "planted_at": tree.planted_at,
-            "has_sponsor": has_sponsor,
-            "photo_count": photo_count,
-        })
-    return result
+    return [_summary_payload(db, tree) for tree in db.query(Tree).all()]
 
 
-def get_tree_by_id(db: Session, tree_id: UUID) -> Tree:
+def get_my_trees(db: Session, current_user) -> List[dict]:
+    """Árboles plantados por el usuario autenticado."""
+    trees = db.query(Tree).filter(Tree.planted_by == current_user.id).all()
+    return [_summary_payload(db, tree) for tree in trees]
+
+
+def get_tree_by_id(db: Session, tree_id: UUID, current_user=None) -> Tree:
     tree = db.query(Tree).filter(Tree.id == tree_id).first()
     if not tree:
         raise HTTPException(status_code=404, detail="Árbol no encontrado.")
@@ -43,6 +50,8 @@ def get_tree_by_id(db: Session, tree_id: UUID) -> Tree:
     tree.active_sponsorship = db.query(Sponsorship).filter(
         Sponsorship.tree_id == tree.id, Sponsorship.active == True
     ).first()
+    # Datos del plantador solo si la consulta viene de un usuario logueado
+    tree.planter = tree.planted_by_user if current_user is not None else None
     return tree
 
 

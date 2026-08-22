@@ -25,6 +25,15 @@ class UserResponse(BaseModel):
     model_config = {"from_attributes": True}
 
 
+class PlanterResponse(BaseModel):
+    """Datos públicos del plantador de un árbol (sin exponer el email)."""
+    id: UUID
+    name: str
+    avatar_url: Optional[str] = None
+
+    model_config = {"from_attributes": True}
+
+
 class TokenResponse(BaseModel):
     access_token: str
     token_type: str = "bearer"
